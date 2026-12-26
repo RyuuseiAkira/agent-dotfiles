@@ -19,6 +19,6 @@ Paseo → OMP → Caveman :8788 → EasyCLIProxyAPI :8317 → Codex / Claude
 
 - **Windows:** [install prerequisites and run `windows/setup.ps1`](docs/setup-windows.md).
 - **NixOS:** [add the flake modules, then run `bash linux/setup.sh`](docs/setup-nixos.md).
-- **After setup:** [add a project](docs/project-setup.md), [update or roll back](docs/updating.md), or [diagnose a connection](docs/troubleshooting.md).
+- **After setup:** [add a project](docs/project-setup.md), [switch models with one key](docs/model-switch.md), [update or roll back](docs/updating.md), or [diagnose a connection](docs/troubleshooting.md).
 
 Keep your current provider until `node shared/check.mjs` passes and a fresh Paseo chat works through `ecpa/…`. Never put your client key or OAuth files in this repo.
