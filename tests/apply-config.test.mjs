@@ -21,6 +21,7 @@ test('setup converges without rewriting formatted MCP settings', t => {
   const m = machine(t);
   applyConfig(m.dirs);
   assert.ok(existsSync(m.path('extensions/caveman-retrieve.ts')));
+  assert.ok(existsSync(m.path('extensions/paseo-gpt-schema.ts')));
   const mcp = JSON.stringify(JSON.parse(m.read('mcp.json')));
   m.write('mcp.json', mcp);
   assert.deepEqual(applyConfig(m.dirs), []);

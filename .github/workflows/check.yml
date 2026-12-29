@@ -48,6 +48,13 @@ jobs:
             trap "paseo daemon stop" EXIT
             node shared/paseo/team.mjs setup "$HOME/.local/bin"
             export PATH="$HOME/.local/bin:$PATH"
+            source linux/setup.sh
+            install_paseo_plugins
+            paseo plugin ls | tee plugins.log
+            grep -q "^progress " plugins.log
+            grep -q "^better-paseo " plugins.log
+            install_superpowers
+            test "$(ls "$HOME/.omp/agent/skills" | wc -l)" = 15
             team no-claude | tee team.log
             grep -q "Saved. Start a new chat" team.log
             team all | tee team.log

@@ -39,15 +39,22 @@ The flake includes a GitHub Actions build. A full sign-in and service test on a 
 
 ## Paseo, Plan and Build
 
-This module does not install Paseo or Antigravity. If you do not have them, add them to your Home Manager packages. `antigravity-cli` is unfree, so it needs `nixpkgs.config.allowUnfree = true`.
+The Home Manager module installs Paseo (the command and the desktop app) and the Antigravity CLI. `antigravity-cli` is unfree, so your system needs `nixpkgs.config.allowUnfree = true`.
 
-```nix
-home.packages = with pkgs; [ paseo paseo.desktop antigravity-cli ];
-```
+1. Run `agy` once and sign in.
+2. Start Paseo once, so that it creates `~/.paseo/config.json`.
+3. With Paseo still running, run `bash linux/setup.sh` again. On the first run it adds Plan and Build, the Paseo settings and the Progress and Better Paseo plugins. Settings you already have are kept.
+4. Paseo asks once whether to allow each plugin.
 
-`paseo` is the command that `team` uses to apply changes, and `paseo.desktop` is the app. Run `agy` once to sign in. Start Paseo once so that it creates `~/.paseo/config.json`, then run `team all`. Without Antigravity, use `team no-agy`. See [Plan and Build](plan-build.md).
+Use `team` to change models. See [Plan and Build](plan-build.md).
 
 If you run Paseo with the `services.paseo` NixOS module, leave its `settings` option unset. When it is set, NixOS rewrites `config.json` each time the service starts and removes the profiles.
+
+## What setup does not copy
+
+- **Accounts and keys.** Sign in to Codex and Claude again in EasyCLIProxyAPI, and create a new client key. Do not copy the OAuth files: two machines refreshing the same login can sign each other out.
+- **Your own skills.** Setup installs the superpowers skills. Copy anything else in `~/.agents/skills` yourself, for example with `scp -r`.
+- **Chats, indexes and Windows-only settings.** Index each project again with [the project guide](project-setup.md).
 
 ## Remote machine
 

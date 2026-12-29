@@ -14,7 +14,7 @@
   outputs = { nixpkgs, home-manager, omp, qmd, ... }:
     let
       home = import ./linux/home.nix { inherit omp qmd; };
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      pkgs = import nixpkgs { system = "x86_64-linux"; config.allowUnfree = true; }; # antigravity-cli
     in {
       homeManagerModules.default = home;
       nixosModules.default = import ./linux/system.nix;

@@ -29,6 +29,20 @@ const ROLES = {
   reviewer: [['opus', 'medium, or high for hard or large changes'], ['astra', 'medium, or high for hard or large changes'], ['neon', 'high']],
 };
 
+// Paseo settings for a new machine. Values that are already set are kept.
+const PASEO_DEFAULTS = {
+  pluginsEnabled: true,
+  daemon: { autoArchiveAfterMerge: true, tools: { groups: { browser: true } } },
+  agents: {
+    resumeOnStartup: true,
+    skills: { selection: { mode: 'all' } },
+    providers: {
+      claude: { enabled: false }, codex: { enabled: false }, omp: { enabled: true },
+      antigravity: { enabled: true, shownModels: ['gemini-pro-orchestrator-neon', 'gemini-helium', 'gemini-4-neon'] },
+    },
+  },
+};
+
 const FAMILIES = ['claude', 'gpt', 'agy'];
 const MODES = { omp: { read: 'write', full: 'full' }, antigravity: { read: 'plan', full: 'full-access' } };
 
@@ -105,6 +119,14 @@ export function parseChoice(args) {
   return off;
 }
 
+const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
+function fillMissing(target, defaults) {
+  for (const [key, value] of Object.entries(defaults)) {
+    if (target[key] === undefined) target[key] = structuredClone(value);
+    else if (isObject(value) && isObject(target[key])) fillMissing(target[key], value);
+  }
+}
+
 const ours = p => ['plan', 'build'].includes(p.id);
 const usedModels = p => Object.keys(MODELS).filter(name => p.model === MODELS[name].model || p.systemPrompt?.includes(`/${MODELS[name].model}"`));
 
@@ -144,20 +166,24 @@ function main(args) {
     return;
   }
   const config = JSON.parse(readFileSync(file, 'utf8'));
+  const before = structuredClone(config);
   const current = config.daemon?.agentProfiles ?? [];
   if (setup) {
     const existing = current.filter(ours);
     const used = new Set(existing.flatMap(usedModels).map(name => MODELS[name].family));
     // Keep the user's last choice; on a first install leave out Antigravity when its CLI is missing.
     if (existing.length) off = FAMILIES.filter(f => !used.has(f));
-    else off = run('agy --version').status === 0 ? [] : ['agy'];
+    else {
+      off = run('agy --version').status === 0 ? [] : ['agy'];
+      fillMissing(config, PASEO_DEFAULTS);
+    }
   }
   let note;
   if (args.length) {
     const profiles = [...buildProfiles(off), ...current.filter(p => !ours(p))];
-    if (!isDeepStrictEqual(profiles, current)) {
+    config.daemon = { ...config.daemon, agentProfiles: profiles };
+    if (!isDeepStrictEqual(config, before)) {
       if (lstatSync(file).isSymbolicLink()) throw new Error(`${file} is managed by another tool (a link, for example from Home Manager), so nothing was changed.`);
-      config.daemon = { ...config.daemon, agentProfiles: profiles };
       save(file, config);
       const reload = run(`paseo daemon reload --home "${home}"`);
       note = reload.status === 0 ? 'Saved. Start a new chat to use it.'

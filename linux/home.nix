@@ -15,7 +15,8 @@ in {
   home.packages = with pkgs; [
     omp.packages.${system}.default
     qmd.packages.${system}.default
-    codegraph ast-grep uv nodejs jq curl
+    codegraph ast-grep uv nodejs jq curl git
+    paseo paseo.desktop antigravity-cli
   ];
   home.sessionPath = [ "$HOME/.local/bin" ];
 

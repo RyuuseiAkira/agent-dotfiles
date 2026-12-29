@@ -89,6 +89,18 @@ test('a first setup leaves out Antigravity when agy is missing', t => {
   assert.doesNotMatch(m.read().daemon.agentProfiles[1].systemPrompt, /antigravity/);
 });
 
+test('a first setup fills in missing Paseo settings and keeps existing ones', t => {
+  const m = machine(t);
+  m.write({ version: 1, daemon: { autoArchiveAfterMerge: false }, agents: { providers: { claude: { enabled: true } } } });
+  assert.equal(m.node(m.script, 'setup', m.bin).status, 0);
+  const { daemon, agents, pluginsEnabled } = m.read();
+  assert.equal(daemon.autoArchiveAfterMerge, false);
+  assert.equal(agents.providers.claude.enabled, true);
+  assert.equal(agents.providers.codex.enabled, false);
+  assert.equal(agents.resumeOnStartup, true);
+  assert.equal(pluginsEnabled, true);
+});
+
 test('Paseo not running, or never started, does not fail setup', t => {
   const m = machine(t, { daemon: false });
   const fresh = m.node(m.script, 'setup', m.bin);

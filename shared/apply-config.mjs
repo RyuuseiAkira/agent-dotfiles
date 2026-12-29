@@ -103,6 +103,7 @@ export function applyConfig({ ompDir, cavemanDir, ponytailDir, dryRun = false })
   }
   manage(join(ompDir, 'RULES.md'), rules);
   manage(join(ompDir, 'extensions', 'caveman-retrieve.ts'), () => template('omp/extensions/caveman-retrieve.ts'));
+  manage(join(ompDir, 'extensions', 'paseo-gpt-schema.ts'), () => template('omp/extensions/paseo-gpt-schema.ts'));
   manage(join(ompDir, 'models.yml'), old => models(old, ompDir));
   manage(join(ompDir, 'mcp.json'), old => editJson(old, config => {
     const source = JSON.parse(template('omp/mcp.json'));

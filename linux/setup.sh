@@ -53,6 +53,41 @@ install_ponytail() {
   fi
 }
 
+# The same superpowers skills as on Windows, pinned to the same commit.
+install_superpowers() (
+  set -euo pipefail
+  local commit=522986dabe61efd8bee711a6ffe30df679cf6195 dest=${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}/skills work
+  if [[ -d $dest/using-superpowers ]]; then return; fi
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  git init -q "$work"
+  git -C "$work" fetch -q --depth 1 https://github.com/obra/superpowers "$commit"
+  git -C "$work" checkout -q FETCH_HEAD
+  mkdir -p -- "$dest"
+  for skill in "$work"/skills/*/; do
+    if [[ ! -e $dest/$(basename -- "$skill") ]]; then cp -r -- "${skill%/}" "$dest/"; fi
+  done
+)
+
+set_default_model() {
+  local roles
+  roles=$(omp config get modelRoles --json) || return 1
+  if jq -e '.value.default // "" | length > 0' <<< "$roles" >/dev/null; then return; fi
+  roles=$(jq -c '(.value // {}) + {default: "ecpa/gpt-6.2-sol:medium"}' <<< "$roles") || return 1
+  omp config set modelRoles "$roles"
+}
+
+install_paseo_plugins() {
+  local installed source
+  if ! installed=$(paseo plugin ls 2>/dev/null); then
+    printf 'Paseo is not running, so its plugins were skipped. Start Paseo and run this script again.\n'
+    return
+  fi
+  for source in stevecastaneda/progress RoundRedDot/better-paseo; do
+    if ! grep -q "^${source#*/} " <<< "$installed"; then paseo plugin install "$source" || return 1; fi
+  done
+}
+
 start_services() {
   systemctl --user restart ecpa-web.service caveman-proxy.service
   local i
@@ -70,7 +105,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   trap 'printf "Failed: %s\n" "$BASH_COMMAND" >&2' ERR
   [[ $# -eq 0 || ( $# -eq 1 && $1 == --tools-only ) ]] || { printf 'Usage: bash linux/setup.sh [--tools-only]\n' >&2; exit 2; }
   [[ $(uname -sm) == 'Linux x86_64' ]] || { printf 'Use an x86_64 Linux machine.\n' >&2; exit 1; }
-  for tool in curl jq tar sha256sum node npm uv; do
+  for tool in curl git jq tar sha256sum node npm uv; do
     command -v "$tool" >/dev/null || { printf 'Missing %s; activate the NixOS module or install the listed prerequisites.\n' "$tool" >&2; exit 1; }
   done
   prepare_path
@@ -82,6 +117,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   if [[ ${1-} == --tools-only ]]; then exit 0; fi
   shared=$(cd -- "$(dirname -- "$0")/../shared" && pwd)
   install_ponytail
+  install_superpowers
   settings=$(omp config get astGrep.enabled --json)
   if ! jq -e '.value == true' <<< "$settings" >/dev/null; then
     config=$(omp config path)/config.yml
@@ -90,7 +126,9 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   fi
   cass sources agents exclude antigravity --keep-indexed-data
   node "$shared/apply-config.mjs"
+  set_default_model
   node "$shared/paseo/team.mjs" setup "$HOME/.local/bin"
+  install_paseo_plugins
   start_services
   omp_dir=${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}
   if [[ ! -f $omp_dir/ecpa.key ]]; then
