@@ -45,6 +45,7 @@ uv tool upgrade semble
 omp plugin marketplace update ponytail
 omp plugin upgrade ponytail@ponytail
 node "$root/shared/apply-config.mjs"
+node "$root/shared/paseo/team.mjs" setup "$HOME/.local/bin"
 start_services
 node "$root/shared/check.mjs" --wait-for-gateway
 after=$(get_versions)

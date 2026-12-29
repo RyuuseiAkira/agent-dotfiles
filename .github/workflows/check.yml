@@ -37,3 +37,19 @@ jobs:
             test -x "$HOME/.caveman/bin/caveman-proxy"
             "$HOME/.local/opt/ecpa/EasyCLIProxyAPI-web" --version
           '
+      - name: Run team against a real Paseo daemon
+        run: |
+          nix shell --inputs-from . nixpkgs#nodejs nixpkgs#paseo --command bash -euo pipefail -c '
+            export PASEO_HOME="$RUNNER_TEMP/paseo home"
+            mkdir -p "$PASEO_HOME"
+            echo "{\"version\":1}" > "$PASEO_HOME/config.json"
+            paseo --version
+            paseo daemon start
+            trap "paseo daemon stop" EXIT
+            node shared/paseo/team.mjs setup "$HOME/.local/bin"
+            export PATH="$HOME/.local/bin:$PATH"
+            team no-claude | tee team.log
+            grep -q "Saved. Start a new chat" team.log
+            team all | tee team.log
+            grep -q "Saved. Start a new chat" team.log
+          '

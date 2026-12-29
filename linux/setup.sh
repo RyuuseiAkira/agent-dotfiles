@@ -90,6 +90,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   fi
   cass sources agents exclude antigravity --keep-indexed-data
   node "$shared/apply-config.mjs"
+  node "$shared/paseo/team.mjs" setup "$HOME/.local/bin"
   start_services
   omp_dir=${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}
   if [[ ! -f $omp_dir/ecpa.key ]]; then
