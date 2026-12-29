@@ -83,8 +83,8 @@ install_paseo_plugins() {
     printf 'Paseo is not running, so its plugins were skipped. Start Paseo and run this script again.\n'
     return
   fi
-  for source in stevecastaneda/progress RoundRedDot/better-paseo; do
-    if ! grep -q "^${source#*/} " <<< "$installed"; then paseo plugin install "$source" || return 1; fi
+  for source in stevecastaneda/progress roundreddot/better-paseo; do
+    if ! grep -q "^${source#*/} " <<< "$installed"; then paseo plugin install "$source" || printf "Could not install the Paseo plugin %s. Run this script again later.\n" "$source" >&2; fi
   done
 }
 
