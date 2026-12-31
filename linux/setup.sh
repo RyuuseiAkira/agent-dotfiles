@@ -127,7 +127,7 @@ if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   cass sources agents exclude antigravity --keep-indexed-data
   node "$shared/apply-config.mjs"
   set_default_model
-  node "$shared/paseo/team.mjs" setup "$HOME/.local/bin"
+  node "$shared/paseo/setup.mjs"
   install_paseo_plugins
   start_services
   omp_dir=${PI_CODING_AGENT_DIR:-$HOME/.omp/agent}

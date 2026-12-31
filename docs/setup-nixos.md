@@ -37,18 +37,16 @@ The flake includes a GitHub Actions build. A full sign-in and service test on a 
 4. Run `journalctl --user -u ecpa-web -n 80` and find the initial Web UI password. Do not share the log. Open `http://127.0.0.1:9317`, log in, sign in to your provider accounts, and start the model proxy on `127.0.0.1:8317`. Keep LAN access off. The Web UI password and the `sk-` client key are different.
 5. In **API Keys**, replace any public default key with a generated `sk-` key and save it. Run `bash linux/setup.sh` again and paste this **client key** at the hidden prompt. All six checks should show `OK`. In a fresh Paseo chat choose `ecpa/gpt-6.2-sol` explicitly.
 
-## Paseo, Plan and Build
+## Paseo
 
 The Home Manager module installs Paseo (the command and the desktop app) and the Antigravity CLI. `antigravity-cli` is unfree, so your system needs `nixpkgs.config.allowUnfree = true`.
 
 1. Run `agy` once and sign in.
 2. Start Paseo once, so that it creates `~/.paseo/config.json`.
-3. With Paseo still running, run `bash linux/setup.sh` again. On the first run it adds Plan and Build, the Paseo settings and the Progress and Better Paseo plugins. Settings you already have are kept.
+3. With Paseo still running, run `bash linux/setup.sh` again. It fills in missing Paseo defaults and installs the Progress and Better Paseo plugins. It does not create agent profiles or change existing ones.
 4. Paseo asks once whether to allow each plugin.
 
-Use `team` to change models. See [Plan and Build](plan-build.md).
-
-If you run Paseo with the `services.paseo` NixOS module, leave its `settings` option unset. When it is set, NixOS rewrites `config.json` each time the service starts and removes the profiles.
+If you manage Paseo settings declaratively with `services.paseo`, put any desired defaults there instead.
 
 ## What setup does not copy
 

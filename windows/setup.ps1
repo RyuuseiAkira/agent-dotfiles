@@ -54,8 +54,7 @@ try {
     Invoke-Step 'Exclude Antigravity from CASS' { cass sources agents exclude antigravity --keep-indexed-data }
     $changed = @(Invoke-Step 'Apply toolkit config' { node (Join-Path $shared 'apply-config.mjs') })
     $changed | Write-Output
-    $teamBin = Invoke-Step 'Locate uv tool executables' { uv tool dir --bin }
-    Invoke-Step 'Install the team command' { node (Join-Path $shared 'paseo/team.mjs') setup $teamBin }
+    Invoke-Step 'Apply Paseo defaults' { node (Join-Path $shared 'paseo/setup.mjs') }
     if ($changed | Where-Object { (Split-Path $_ -Leaf) -eq 'caveman.yaml' }) { Stop-ToolkitCaveman }
     Start-Caveman (Install-CavemanLauncher)
     Start-Ecpa

@@ -69,8 +69,7 @@ try {
     Invoke-Step 'Update Ponytail' { omp plugin upgrade ponytail@ponytail }
     Assert-SystemSpace
     Invoke-Step 'Apply toolkit config' { node (Join-Path $root 'shared/apply-config.mjs') }
-    $teamBin = Invoke-Step 'Locate uv tool executables' { uv tool dir --bin }
-    Invoke-Step 'Install the team command' { node (Join-Path $root 'shared/paseo/team.mjs') setup $teamBin }
+    Invoke-Step 'Apply Paseo defaults' { node (Join-Path $root 'shared/paseo/setup.mjs') }
     Start-Ecpa
     Start-Caveman (Install-CavemanLauncher)
     Invoke-Step 'Check updated toolkit' { node (Join-Path $root 'shared/check.mjs') --wait-for-gateway }
